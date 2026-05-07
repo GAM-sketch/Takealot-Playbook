@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Takealot Seller Playbook — Sell Smarter. Scale Faster.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --black:#080806;
+  --black2:#111110;
+  --black3:#1A1A17;
+  --gold:#C9A84C;
+  --gold2:#E4C46E;
+  --gold3:#F5E0A0;
+  --gold-glow:rgba(201,168,76,0.15);
+  --em:#1A6B4A;
+  --em2:#228B5E;
+  --em3:#2EAD76;
+  --em-glow:rgba(46,173,118,0.12);
+  --white:#FAFAF5;
+  --muted:rgba(250,250,245,0.5);
+  --border:rgba(201,168,76,0.2);
+  --border-e:rgba(46,173,118,0.2);
+  --page-w:900px;
+  --font-display:'Syne',sans-serif;
+  --font-serif:'Instrument Serif',Georgia,serif;
+  --font-mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--font-display);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CURSOR ── */
+#cur{width:8px;height:8px;background:var(--gold);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s;mix-blend-mode:difference;}
+#cur2{width:32px;height:32px;border:1px solid rgba(201,168,76,.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:all .1s ease;}
+
+/* ── PROGRESS ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--em),var(--gold),var(--em3));z-index:8000;width:0%;transition:width .12s;}
+
+/* ── NOISE ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9000;opacity:.5;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:64px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+  background:rgba(8,8,6,.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-brand{font-size:.72rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);}
+.nav-progress-dots{display:flex;gap:4px;align-items:center;}
+.ndot{width:6px;height:6px;border-radius:50%;background:rgba(201,168,76,.2);border:1px solid var(--border);cursor:pointer;transition:all .3s;}
+.ndot.active{background:var(--gold);transform:scale(1.4);}
+.ndot.done{background:var(--em3);}
+.nav-pct{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.15em;color:var(--muted);}
+.nav-pct span{color:var(--gold);}
+
+/* ══════════════════════
+   PAGE SYSTEM
+══════════════════════ */
+.page{
+  min-height:100vh;
+  max-width:var(--page-w);
+  margin:0 auto;
+  padding:100px 2.5rem 5rem;
+  position:relative;
+  display:none;
+  animation:pageIn .5s ease forwards;
+}
+.page.active{display:block;}
+@keyframes pageIn{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* nav arrows */
+.page-nav{
+  position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:1rem;z-index:400;
+}
+.pnav-btn{
+  background:var(--black3);border:1px solid var(--border);
+  color:var(--gold);font-family:var(--font-mono);font-size:.65rem;
+  letter-spacing:.15em;text-transform:uppercase;
+  padding:.7rem 1.6rem;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;gap:.5rem;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.pnav-btn:hover{background:var(--gold);color:var(--black);}
+.pnav-btn:disabled{opacity:.2;pointer-events:none;}
+.page-counter{font-family:var(--font-mono);font-size:.6rem;color:var(--muted);letter-spacing:.2em;min-width:50px;text-align:center;}
+
+/* ══════════════════════
+   TYPOGRAPHY
+══════════════════════ */
+.eyebrow{
+  font-size:.62rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--em3);margin-bottom:.8rem;display:flex;align-items:center;gap:.8rem;
+}
+.eyebrow::after{content:'';flex:1;max-width:40px;height:1px;background:var(--em3);opacity:.4;}
+
+h1.display{
+  font-family:var(--font-serif);
+  font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:400;line-height:1.05;
+  letter-spacing:-.02em;
+  color:var(--white);
+  margin-bottom:1.2rem;
+}
+h1.display em{font-style:italic;color:var(--gold);}
+h1.display .em{color:var(--em3);}
+
+h2.title{
+  font-family:var(--font-serif);
+  font-size:clamp(2rem,4vw,3rem);
+  font-weight:400;line-height:1.15;
+  color:var(--white);margin-bottom:1rem;
+}
+h2.title em{font-style:italic;color:var(--gold);}
+h2.title .em{color:var(--em3);}
+
+h3.sub{
+  font-size:1rem;font-weight:700;letter-spacing:.05em;
+  color:var(--gold2);margin-bottom:.6rem;
+  text-transform:uppercase;font-size:.82rem;
+}
+
+.body-text{
+  font-family:var(--font-display);
+  font-size:.95rem;color:rgba(250,250,245,.72);
+  line-height:1.85;font-weight:400;
+  margin-bottom:1rem;
+}
+.body-text strong{color:var(--white);font-weight:600;}
+.body-text em{color:var(--gold2);font-style:italic;}
+
+.pull{
+  font-family:var(--font-serif);
+  font-size:clamp(1.3rem,2.5vw,1.8rem);
+  font-style:italic;color:var(--gold2);
+  line-height:1.5;border-left:2px solid var(--gold);
+  padding-left:1.5rem;margin:2rem 0;
+}
+
+/* ══════════════════════
+   COMPONENTS
+══════════════════════ */
+
+/* Divider */
+.divider{
+  display:flex;align-items:center;gap:1rem;
+  margin:2rem 0;
+}
+.div-line{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--border));}
+.div-line.r{background:linear-gradient(to left,transparent,var(--border));}
+.div-gem{color:var(--gold);font-size:.45rem;}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin:2rem 0;}
+.stat-card{
+  background:var(--black3);border:1px solid var(--border);
+  padding:1.5rem;position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--em),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.stat-card:hover::before{transform:scaleX(1);}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--border-e);}
+.stat-num{font-family:var(--font-serif);font-size:2.5rem;font-weight:400;color:var(--gold);line-height:1;margin-bottom:.3rem;}
+.stat-label{font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.stat-detail{font-size:.78rem;color:rgba(250,250,245,.55);line-height:1.5;}
+
+/* Step cards */
+.step-list{display:flex;flex-direction:column;gap:0;}
+.step-item{
+  display:grid;grid-template-columns:52px 1fr;gap:0;
+  position:relative;
+  opacity:0;transform:translateX(-16px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.step-item.visible{opacity:1;transform:none;}
+.step-spine{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+.step-node{
+  width:40px;height:40px;border-radius:50%;
+  border:1.5px solid var(--border);
+  background:var(--black2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:1rem;
+  color:var(--gold);font-weight:400;
+  flex-shrink:0;z-index:2;
+  transition:all .35s;
+}
+.step-item:hover .step-node{background:var(--gold);color:var(--black);border-color:var(--gold);box-shadow:0 0 24px rgba(201,168,76,.3);}
+.step-vline{width:1px;flex:1;min-height:24px;background:linear-gradient(to bottom,var(--border),var(--border-e));}
+.step-item:last-child .step-vline{display:none;}
+.step-body{padding:0 0 2rem 1.5rem;}
+.step-title{font-size:.9rem;font-weight:700;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5rem;}
+.step-desc{font-size:.88rem;color:rgba(250,250,245,.68);line-height:1.8;}
+
+/* Tip box */
+.tip-box{
+  background:var(--black3);border-left:3px solid var(--em3);
+  padding:1.2rem 1.5rem;margin:1.5rem 0;
+  border-radius:0 6px 6px 0;
+  position:relative;overflow:hidden;
+}
+.tip-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--em-glow),transparent);pointer-events:none;}
+.tip-tag{font-family:var(--font-mono);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--em3);margin-bottom:.4rem;}
+.tip-text{font-size:.88rem;color:var(--white);line-height:1.75;}
+
+/* Gold tip */
+.gold-box{
+  background:var(--black3);border-left:3px solid var(--gold);
+  padding:1.2rem 1.5rem;margin:1.5rem 0;
+  border-radius:0 6px 6px 0;
+}
+.gold-box .tip-tag{color:var(--gold);}
+
+/* Check list */
+.check-list{list-style:none;display:flex;flex-direction:column;gap:.6rem;margin:1rem 0;}
+.check-list li{
+  display:flex;align-items:flex-start;gap:.8rem;
+  font-size:.9rem;color:rgba(250,250,245,.75);line-height:1.6;
+}
+.check-box{
+  width:20px;height:20px;border:1.5px solid var(--border);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;cursor:pointer;
+  transition:all .25s;font-size:.7rem;color:transparent;
+}
+.check-box.done{background:var(--em3);border-color:var(--em3);color:var(--black);}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.82rem;}
+.data-table thead tr{background:var(--gold);}
+.data-table thead th{color:var(--black);font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.7rem .9rem;text-align:left;}
+.data-table tbody tr{border-bottom:1px solid rgba(201,168,76,.08);transition:background .2s;}
+.data-table tbody tr:nth-child(odd){background:var(--black3);}
+.data-table tbody tr:nth-child(even){background:var(--black2);}
+.data-table tbody tr:hover{background:rgba(201,168,76,.06);}
+.data-table td{padding:.65rem .9rem;color:rgba(250,250,245,.75);}
+.data-table td strong{color:var(--white);}
+.data-table .em-val{color:var(--em3);font-weight:600;}
+.data-table .gold-val{color:var(--gold2);font-weight:600;}
+
+/* Category pills */
+.pill-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;}
+.pill{
+  padding:.35rem .9rem;border-radius:50px;
+  font-size:.72rem;font-weight:600;letter-spacing:.08em;
+  border:1px solid var(--border);
+  transition:all .25s;cursor:default;
+}
+.pill:hover{transform:scale(1.05);}
+.pill.gold{background:var(--gold-glow);color:var(--gold2);border-color:rgba(201,168,76,.4);}
+.pill.em{background:var(--em-glow);color:var(--em3);border-color:var(--border-e);}
+.pill.muted{background:rgba(255,255,255,.04);color:var(--muted);border-color:rgba(255,255,255,.08);}
+
+/* Big number highlight */
+.big-highlight{
+  display:flex;align-items:baseline;gap:.5rem;
+  margin:1rem 0;
+}
+.big-num{font-family:var(--font-serif);font-size:3.5rem;color:var(--gold);line-height:1;}
+.big-label{font-size:.8rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+
+/* Feature grid */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0;}
+.feat-card{
+  background:var(--black3);border:1px solid rgba(255,255,255,.06);
+  padding:1.5rem;border-radius:6px;
+  transition:border-color .3s,transform .3s;
+  position:relative;overflow:hidden;
+}
+.feat-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--em-glow),transparent);opacity:0;transition:opacity .4s;}
+.feat-card:hover::after{opacity:1;}
+.feat-card:hover{border-color:var(--border-e);transform:translateY(-3px);}
+.feat-icon{font-size:1.6rem;margin-bottom:.8rem;}
+.feat-name{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);margin-bottom:.4rem;}
+.feat-desc{font-size:.8rem;color:rgba(250,250,245,.6);line-height:1.65;}
+
+/* Quiz / interactive */
+.quiz-q{
+  background:var(--black3);border:1px solid var(--border);
+  padding:2rem;margin:1.5rem 0;
+  position:relative;
+}
+.quiz-q h4{font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:1.2rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+.quiz-opt{
+  padding:.8rem 1.2rem;border:1px solid rgba(255,255,255,.08);
+  background:var(--black2);font-size:.85rem;color:rgba(250,250,245,.7);
+  cursor:pointer;transition:all .25s;border-radius:4px;text-align:left;
+  font-family:var(--font-display);
+}
+.quiz-opt:hover{border-color:var(--gold);color:var(--white);background:var(--gold-glow);}
+.quiz-opt.selected{border-color:var(--em3);background:var(--em-glow);color:var(--white);}
+.quiz-result{
+  display:none;margin-top:1.2rem;padding:1rem 1.2rem;
+  background:rgba(46,173,118,.1);border-left:3px solid var(--em3);
+  font-size:.85rem;color:var(--white);line-height:1.7;
+}
+.quiz-result.show{display:block;}
+
+/* Revenue calculator */
+.calc-section{
+  background:var(--black3);border:1px solid var(--border);
+  padding:2rem;margin:1.5rem 0;
+}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.calc-label{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.calc-input{
+  width:100%;background:var(--black2);border:1px solid var(--border);
+  color:var(--white);font-family:var(--font-mono);font-size:.95rem;
+  padding:.7rem 1rem;outline:none;transition:border-color .25s;
+}
+.calc-input:focus{border-color:var(--gold);}
+.calc-result{
+  background:var(--black2);border:1px solid var(--gold);
+  padding:1.2rem;text-align:center;margin-top:1rem;
+}
+.calc-result-num{font-family:var(--font-serif);font-size:2.2rem;color:var(--gold);line-height:1;}
+.calc-result-label{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+
+/* CTA program section */
+.program-cta{
+  background:linear-gradient(135deg,var(--black3) 0%,rgba(26,107,74,.2) 100%);
+  border:1px solid var(--border-e);
+  padding:3rem 2.5rem;margin:2rem 0;
+  position:relative;overflow:hidden;
+  text-align:center;
+}
+.program-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(ellipse,var(--em-glow),transparent 65%);pointer-events:none;}
+.program-cta-inner{position:relative;z-index:2;}
+.program-badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border-e);padding:.35rem 1rem;font-family:var(--font-mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--em3);margin-bottom:1.5rem;}
+.program-title{font-family:var(--font-serif);font-size:clamp(1.8rem,4vw,2.8rem);color:var(--white);margin-bottom:.8rem;line-height:1.2;}
+.program-title em{font-style:italic;color:var(--gold);}
+.program-desc{font-size:.9rem;color:var(--muted);line-height:1.8;max-width:520px;margin:0 auto 2rem;}
+.program-features{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-bottom:2rem;}
+.prog-feat{font-size:.75rem;color:rgba(250,250,245,.7);display:flex;align-items:center;gap:.4rem;}
+.prog-feat::before{content:'✓';color:var(--em3);font-weight:700;}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:.7rem;
+  background:linear-gradient(135deg,var(--gold),#A07830);
+  color:var(--black);font-family:var(--font-display);font-weight:700;
+  font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;
+  padding:1rem 2.5rem;border:none;cursor:pointer;
+  transition:transform .2s,box-shadow .3s;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+.cta-btn:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(201,168,76,.3);}
+.cta-btn.em{background:linear-gradient(135deg,var(--em3),var(--em));color:var(--white);}
+.cta-btn.em:hover{box-shadow:0 12px 36px rgba(46,173,118,.25);}
+.cta-sub{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.12em;color:var(--muted);margin-top:.8rem;}
+
+/* Accordion */
+.accordion{margin:1.5rem 0;}
+.acc-item{border-bottom:1px solid rgba(201,168,76,.1);}
+.acc-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 0;cursor:pointer;
+  font-size:.88rem;font-weight:600;color:var(--white);
+  transition:color .25s;
+}
+.acc-header:hover{color:var(--gold);}
+.acc-icon{font-size:.7rem;color:var(--gold);transition:transform .3s;}
+.acc-item.open .acc-icon{transform:rotate(45deg);}
+.acc-body{display:none;padding:.5rem 0 1.2rem;font-size:.85rem;color:rgba(250,250,245,.65);line-height:1.8;}
+.acc-item.open .acc-body{display:block;}
+
+/* Cover page specific */
+.cover-gem{
+  width:1px;height:70px;
+  background:linear-gradient(to bottom,transparent,var(--gold),transparent);
+  margin:0 auto 2rem;position:relative;
+}
+.cover-gem::before,.cover-gem::after{content:'◆';position:absolute;left:50%;transform:translateX(-50%);font-size:.4rem;color:var(--gold);}
+.cover-gem::before{top:-6px;}.cover-gem::after{bottom:-6px;}
+
+.cover-corners .c{position:absolute;width:40px;height:40px;}
+.cover-corners .tl{top:5rem;left:2.5rem;border-top:1px solid var(--border);border-left:1px solid var(--border);}
+.cover-corners .tr{top:5rem;right:2.5rem;border-top:1px solid var(--border);border-right:1px solid var(--border);}
+.cover-corners .bl{bottom:6rem;left:2.5rem;border-bottom:1px solid var(--border);border-left:1px solid var(--border);}
+.cover-corners .br{bottom:6rem;right:2.5rem;border-bottom:1px solid var(--border);border-right:1px solid var(--border);}
+
+/* Highlight band */
+.band{
+  background:var(--gold);color:var(--black);
+  padding:.5rem 1.2rem;display:inline-flex;
+  font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  margin:1rem 0;
+}
+.band.em{background:var(--em3);}
+
+/* Product listing mockup */
+.listing-mock{
+  background:var(--black2);border:1px solid var(--border);
+  padding:1.5rem;display:grid;grid-template-columns:120px 1fr;gap:1.2rem;
+  margin:1rem 0;transition:border-color .3s;
+}
+.listing-mock:hover{border-color:var(--gold);}
+.listing-img{
+  background:var(--black3);border:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;border-radius:4px;aspect-ratio:1;
+}
+.listing-info{}
+.listing-title{font-size:.9rem;font-weight:600;color:var(--white);margin-bottom:.3rem;line-height:1.4;}
+.listing-price{font-family:var(--font-serif);font-size:1.4rem;color:var(--gold);margin-bottom:.3rem;}
+.listing-meta{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem;}
+.listing-stars{color:var(--gold);font-size:.75rem;letter-spacing:2px;}
+.listing-badge{display:inline-flex;padding:.2rem .6rem;background:var(--em);color:var(--white);font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;margin-left:.5rem;}
+
+/* Timeline */
+.timeline{position:relative;padding-left:2rem;margin:1.5rem 0;}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--gold),var(--em3));}
+.tl-item{position:relative;margin-bottom:1.8rem;}
+.tl-dot{position:absolute;left:-2rem;top:3px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--black);}
+.tl-item:nth-child(even) .tl-dot{background:var(--em3);}
+.tl-time{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem;}
+.tl-item:nth-child(even) .tl-time{color:var(--em3);}
+.tl-title{font-size:.88rem;font-weight:700;color:var(--white);margin-bottom:.3rem;}
+.tl-desc{font-size:.82rem;color:var(--muted);line-height:1.65;}
+
+/* Warning box */
+.warn-box{
+  background:rgba(212,117,106,.08);border-left:3px solid #D4756A;
+  padding:1rem 1.4rem;margin:1.2rem 0;
+  font-size:.85rem;color:rgba(250,250,245,.75);line-height:1.7;
+}
+.warn-box strong{color:#E8908A;}
+
+/* Progress tracker */
+.tracker{display:flex;gap:0;margin:2rem 0;overflow:hidden;}
+.track-step{
+  flex:1;padding:.6rem .4rem;text-align:center;
+  font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--black3);border:1px solid var(--border);border-right:none;
+  transition:all .3s;cursor:pointer;color:var(--muted);
+}
+.track-step:last-child{border-right:1px solid var(--border);}
+.track-step.active{background:var(--gold);color:var(--black);border-color:var(--gold);}
+.track-step.done{background:var(--em);color:var(--white);border-color:var(--em);}
+
+/* Final CTA page */
+.final-hero{text-align:center;padding:3rem 0;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.fade-1{animation:fadeUp .6s ease forwards .1s;opacity:0;}
+.fade-2{animation:fadeUp .6s ease forwards .2s;opacity:0;}
+.fade-3{animation:fadeUp .6s ease forwards .35s;opacity:0;}
+.fade-4{animation:fadeUp .6s ease forwards .5s;opacity:0;}
+.fade-5{animation:fadeUp .6s ease forwards .65s;opacity:0;}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .page{padding:90px 1.2rem 5rem;}
+  nav{padding:0 1.2rem;}
+  .calc-row{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .listing-mock{grid-template-columns:80px 1fr;}
+  .tracker{flex-wrap:wrap;}
+  .track-step{flex:1 1 30%;border-right:1px solid var(--border);}
+  .program-cta{padding:2rem 1.2rem;}
+  h1.display{font-size:2.5rem;}
+  .feat-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<div id="progress-bar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Takealot Playbook</div>
+  <div class="nav-progress-dots" id="navDots"></div>
+  <div class="nav-pct">Page <span id="curPage">1</span>/20</div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════ -->
+<div class="page active" id="p1">
+  <div class="cover-corners">
+    <div class="c tl"></div><div class="c tr"></div>
+    <div class="c bl"></div><div class="c br"></div>
+  </div>
+  <div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 0;">
+    <div class="cover-gem fade-1"></div>
+    <div class="eyebrow fade-2" style="justify-content:center;">The Complete Guide to Selling on Takealot</div>
+    <h1 class="display fade-3">
+      Sell Smarter.<br/>
+      Scale <em>Faster.</em><br/>
+      <span class="em">Win Bigger.</span>
+    </h1>
+    <p class="body-text fade-4" style="max-width:520px;margin:0 auto 2rem;">
+      Everything you need to launch, grow, and dominate on South Africa's #1 e-commerce platform — step by step, no fluff, no guesswork.
+    </p>
+    <div class="fade-5" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem;">
+      <span class="pill gold">20 Chapters</span>
+      <span class="pill em">Proven Strategies</span>
+      <span class="pill gold">Live Calculator</span>
+      <span class="pill em">Checklists Included</span>
+    </div>
+    <div class="fade-5">
+      <div class="stat-grid" style="max-width:600px;margin:0 auto;">
+        <div class="stat-card"><div class="stat-num">R6B+</div><div class="stat-label">Takealot Annual Revenue</div><div class="stat-detail">South Africa's dominant e-commerce platform</div></div>
+        <div class="stat-card"><div class="stat-num">3.5M</div><div class="stat-label">Active Monthly Shoppers</div><div class="stat-detail">A ready-made audience waiting for your product</div></div>
+        <div class="stat-card"><div class="stat-num">52%</div><div class="stat-label">SA E-Commerce Market Share</div><div class="stat-detail">Takealot owns the majority of online retail in SA</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — WHY TAKEALOT
+══════════════════════════════════════ -->
+<div class="page" id="p2">
+  <div class="eyebrow fade-1">Chapter 01</div>
+  <h2 class="title fade-2">Why <em>Takealot</em> is Your<br/>Biggest Opportunity Right Now</h2>
+  <p class="body-text fade-3">If you want to sell online in South Africa, there is no bigger or faster path to customers than Takealot. Here is why every serious seller needs to be on this platform.</p>
+
+  <div class="stat-grid fade-3">
+    <div class="stat-card"><div class="stat-num">R6B+</div><div class="stat-label">Annual Gross Revenue</div><div class="stat-detail">Takealot Group annual revenue as of 2023 financial year</div></div>
+    <div class="stat-card"><div class="stat-num">3.5M+</div><div class="stat-label">Monthly Active Users</div><div class="stat-detail">Shoppers actively browsing and buying every month</div></div>
+    <div class="stat-card"><div class="stat-num">52%</div><div class="stat-label">Market Share</div><div class="stat-detail">More than half of all SA e-commerce goes through Takealot</div></div>
+    <div class="stat-card"><div class="stat-num">14,000+</div><div class="stat-label">Active Marketplace Sellers</div><div class="stat-detail">But room for thousands more — especially in niche categories</div></div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <div class="fade-4">
+    <h3 class="sub">What Makes Takealot Different from Selling on Instagram or Your Own Store?</h3>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🛍️</div><div class="feat-name">Built-in Trust</div><div class="feat-desc">Shoppers already trust Takealot. You inherit their credibility the moment your product is listed.</div></div>
+      <div class="feat-card"><div class="feat-icon">🚀</div><div class="feat-name">Built-in Traffic</div><div class="feat-desc">No ads needed to start. Millions of people search Takealot daily. Your job is to show up in those results.</div></div>
+      <div class="feat-card"><div class="feat-icon">📦</div><div class="feat-name">Fulfilment Option</div><div class="feat-desc">Takealot can store, pack, and ship your products for you — freeing you to focus on growing.</div></div>
+      <div class="feat-card"><div class="feat-icon">💳</div><div class="feat-name">Payments Handled</div><div class="feat-desc">Secure payments, fraud protection, and regular payouts. No chasing customers for money.</div></div>
+    </div>
+  </div>
+
+  <div class="tip-box fade-5">
+    <div class="tip-tag">💡 Key Insight</div>
+    <div class="tip-text">Selling on Takealot is not competing <em>against</em> a big platform. You are <strong>borrowing its audience, trust, and infrastructure</strong> — while keeping the profit. That is the smartest move an SA entrepreneur can make in 2024–2025.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — HOW IT WORKS
+══════════════════════════════════════ -->
+<div class="page" id="p3">
+  <div class="eyebrow fade-1">Chapter 02</div>
+  <h2 class="title fade-2">How Takealot <em>Marketplace</em><br/>Actually Works</h2>
+  <p class="body-text fade-3">Before you sell anything, you need to understand the two ways to sell on Takealot and how the platform operates behind the scenes.</p>
+
+  <div class="fade-3" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;">
+    <div style="background:var(--black3);border:1px solid var(--border);padding:1.5rem;">
+      <div class="band">Lead Model</div>
+      <h3 class="sub" style="margin-top:.8rem;">You Ship Directly</h3>
+      <p class="body-text">You list products and ship them yourself when an order comes in. Lower fees. More control. Best for large or fragile items.</p>
+      <ul class="check-list">
+        <li><div class="check-box">✓</div>Lower storage costs</li>
+        <li><div class="check-box">✓</div>You control packaging</li>
+        <li><div class="check-box">✓</div>Good for bulky items</li>
+        <li><div class="check-box">✓</div>Faster to get started</li>
+      </ul>
+    </div>
+    <div style="background:var(--black3);border:1px solid var(--border-e);padding:1.5rem;">
+      <div class="band em">JIT / Replenishment</div>
+      <h3 class="sub" style="margin-top:.8rem;">Takealot Fulfils</h3>
+      <p class="body-text">Send stock to Takealot's warehouse. They pick, pack, and ship every order. You focus on sourcing and marketing.</p>
+      <ul class="check-list">
+        <li><div class="check-box">✓</div>Next-day delivery badge</li>
+        <li><div class="check-box">✓</div>Higher search ranking</li>
+        <li><div class="check-box">✓</div>Takealot handles returns</li>
+        <li><div class="check-box">✓</div>Scale without logistics stress</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">The Order Journey — What Happens When Someone Buys</h3>
+  <div class="timeline fade-4">
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 1</div><div class="tl-title">Customer Finds Your Product</div><div class="tl-desc">Through search, browsing, or a promotion. This is where your listing quality determines everything.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 2</div><div class="tl-title">Order is Placed & Confirmed</div><div class="tl-desc">Takealot processes payment securely. You receive a notification in your seller portal.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 3</div><div class="tl-title">Pick, Pack & Ship</div><div class="tl-desc">Either you ship (Lead Model) or Takealot ships from their warehouse (JIT). Customer gets tracking.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 4</div><div class="tl-title">Delivery & Confirmation</div><div class="tl-desc">Customer receives their order. They can rate and review your product.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 5</div><div class="tl-title">You Get Paid</div><div class="tl-desc">Takealot pays out your earnings twice a month directly to your bank account — minus their fee.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — GETTING STARTED
+══════════════════════════════════════ -->
+<div class="page" id="p4">
+  <div class="eyebrow fade-1">Chapter 03</div>
+  <h2 class="title fade-2">Getting <em>Started</em> —<br/>Your Registration Checklist</h2>
+  <p class="body-text fade-3">Registering as a Takealot seller takes 2–5 business days if you have everything ready. Here is exactly what you need.</p>
+
+  <div class="gold-box fade-3">
+    <div class="tip-tag">📋 Before You Start</div>
+    <div class="tip-text">You must register as a business — either as a sole proprietor or a registered company. Takealot does not accept personal individual accounts for selling.</div>
+  </div>
+
+  <h3 class="sub fade-4">Documents You Will Need</h3>
+  <ul class="check-list fade-4">
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>South African bank account in your business name</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>CIPC registration document (or sole proprietor proof)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Valid South African ID or passport</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Tax clearance certificate or tax number</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Proof of business address (utility bill or lease)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Company bank statement (last 3 months)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Contact number and professional email address</li>
+  </ul>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-5">The Registration Process — Step by Step</h3>
+  <div class="step-list fade-5">
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">1</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Visit seller.takealot.com</div><div class="step-desc">Go to the official Takealot Seller Portal and click "Register as a Seller." Do not use any third-party links.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">2</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Complete the online application</div><div class="step-desc">Fill in your business details, contact info, and the product categories you plan to sell in.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">3</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Upload your documents</div><div class="step-desc">Submit all required documents. Ensure they are clear, valid, and match the business name on your bank account.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">4</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Wait for approval (2–5 business days)</div><div class="step-desc">Takealot will review and either approve you or request additional documents. Follow up if you hear nothing after 7 days.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">5</div></div>
+      <div class="step-body"><div class="step-title">Access your seller portal and list your first product</div><div class="step-desc">Once approved, you will receive login credentials and full access to the Takealot Seller Portal dashboard.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 5 — FINDING PRODUCTS
+══════════════════════════════════════ -->
+<div class="page" id="p5">
+  <div class="eyebrow fade-1">Chapter 04</div>
+  <h2 class="title fade-2">Finding Your <em>Winning</em><br/>Product</h2>
+  <p class="body-text fade-3">The single most important decision you will make is <strong>what to sell.</strong> The right product in the right category can generate consistent income. The wrong one will drain your time and money.</p>
+
+  <h3 class="sub fade-3">The 5 Criteria of a Winning Takealot Product</h3>
+  <div class="step-list fade-3">
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">1</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">High Demand, Manageable Competition</div><div class="step-desc">Search for the product on Takealot. If there are 3–15 sellers with decent reviews, there is room for you. Avoid categories dominated by 1 massive seller with 5,000+ reviews.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">2</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Healthy Margin — Minimum 40% After All Fees</div><div class="step-desc">Takealot fees range from 8–15% of your sale price plus VAT. After sourcing, fees, and shipping costs, you need at least 40% left to make it worth it.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">3</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Price Point of R150–R800</div><div class="step-desc">Products in this range sell frequently and have enough margin to absorb fees. Below R100 the math rarely works. Above R1,500 the sales cycle is longer.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">4</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Lightweight and Small (if using Lead Model)</div><div class="step-desc">Shipping heavy or bulky items yourself is expensive. Unless margins are exceptional, start with items under 2kg that fit in a standard postal box.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">5</div></div>
+      <div class="step-body"><div class="step-title">Repeat Purchase or Consumable Potential</div><div class="step-desc">The best products are ones customers buy again and again. Supplements, beauty products, stationery, cleaning supplies — repeat buyers are pure profit.</div></div>
+    </div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">Top Performing Categories on Takealot 2024</h3>
+  <div class="pill-row fade-4">
+    <span class="pill gold">Electronics & Accessories</span>
+    <span class="pill em">Beauty & Personal Care</span>
+    <span class="pill gold">Home & Kitchen</span>
+    <span class="pill em">Sports & Outdoors</span>
+    <span class="pill gold">Baby & Kids</span>
+    <span class="pill em">Health & Wellness</span>
+    <span class="pill gold">Stationery & Office</span>
+    <span class="pill em">Pet Supplies</span>
+    <span class="pill muted">Clothing (more competitive)</span>
+    <span class="pill muted">Books (lower margin)</span>
+  </div>
+
+  <div class="warn-box fade-5">
+    <strong>⚠️ Avoid These Product Traps:</strong> Branded goods you don't have rights to sell (Nike, Apple, etc.), products that require safety certifications you don't have, anything with very short shelf life without proper storage, and categories Takealot sells directly at cost price.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 6 — SOURCING
+══════════════════════════════════════ -->
+<div class="page" id="p6">
+  <div class="eyebrow fade-1">Chapter 05</div>
+  <h2 class="title fade-2">Sourcing Products<br/>That <em>Actually Sell</em></h2>
+  <p class="body-text fade-3">Where you source your product determines your profit margin. The same product sold by two sellers — one who sourced locally, one who sourced internationally — can have a 3× difference in profit per unit.</p>
+
+  <div class="feat-grid fade-3">
+    <div class="feat-card">
+      <div class="feat-icon">🏭</div>
+      <div class="feat-name">Local South African Wholesalers</div>
+      <div class="feat-desc">Fastest turnaround, no customs, supports local. Great for starting. Margins 30–50%. Check Makro, Builders Warehouse, Cash & Carry distributors.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌏</div>
+      <div class="feat-name">Alibaba / AliExpress (China)</div>
+      <div class="feat-desc">Massive margin potential — 60–80% gross margin. Requires minimum order quantities, lead times of 3–6 weeks, and customs knowledge. Best for scaling.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🛒</div>
+      <div class="feat-name">Retail Arbitrage</div>
+      <div class="feat-desc">Buy discounted or clearance items from retail stores and resell at full price on Takealot. Low risk. No large upfront investment. Good starting strategy.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🏷️</div>
+      <div class="feat-name">Private Label</div>
+      <div class="feat-desc">Source a generic product, brand it as your own, and create a unique listing. Highest margins (60–80%) and long-term brand value. Requires more capital.</div>
+    </div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">The Product Research Formula — Do This Before Ordering Stock</h3>
+  <div class="data-table fade-4">
+    <table class="data-table" style="width:100%;">
+      <thead><tr><th>Check</th><th>What to Look For</th><th>Good Sign</th><th>Red Flag</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Reviews</strong></td><td>Competitor review count</td><td class="em-val">100–2,000 reviews</td><td>0 or 50,000+</td></tr>
+        <tr><td><strong>Price</strong></td><td>Average selling price</td><td class="em-val">R150–R800</td><td>Under R80</td></tr>
+        <tr><td><strong>Sellers</strong></td><td>Number of competing sellers</td><td class="em-val">3–15 sellers</td><td>1 dominant seller</td></tr>
+        <tr><td><strong>Rating</strong></td><td>Average star rating</td><td class="em-val">3.5–4.5 stars</td><td>4.9+ (hard to compete)</td></tr>
+        <tr><td><strong>Stock Levels</strong></td><td>How often items go out of stock</td><td class="em-val">Frequent stockouts</td><td>Always fully stocked</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tip-box fade-5">
+    <div class="tip-tag">🔥 Pro Sourcing Hack</div>
+    <div class="tip-text">Search Alibaba for products already selling well on Takealot. Find the identical item, negotiate with 3–5 different suppliers, then request samples before ordering your first batch. Never commit large capital to a supplier without testing quality first.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 7 — LISTING OPTIMISATION
+══════════════════════════════════════ -->
+<div class="page" id="p7">
+  <div class="eyebrow fade-1">Chapter 06</div>
+  <h2 class="title fade-2">Creating Listings That<br/><em>Convert Like Crazy</em></h2>
+  <p class="body-text fade-3">Your product listing is your digital salesperson. It works 24/7 without a break. A poorly written listing loses thousands of rands in potential sales every month. Here is how to write one that converts.</p>
+
+  <h3 class="sub fade-3">What a High-Converting Listing Looks Like</h3>
+  <div class="listing-mock fade-3">
+    <div class="listing-img">🧴</div>
+    <div class="listing-info">
+      <div class="listing-title">Premium Vitamin C Brightening Serum 30ml — Fades Dark Spots, Evens Skin Tone, Anti-Ageing Formula <span class="listing-badge">BESTSELLER</span></div>
+      <div class="listing-price">R285.00</div>
+      <div class="listing-meta">By: GlowSkin SA &nbsp;|&nbsp; In Stock &nbsp;|&nbsp; Ships in 1–3 days</div>
+      <div class="listing-stars">★★★★★</div> <span style="font-size:.72rem;color:var(--muted);">(847 reviews)</span>
+    </div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">The 5-Part Listing Formula</h3>
+  <div class="accordion fade-4">
+    <div class="acc-item open">
+      <div class="acc-header" onclick="toggleAcc(this)"><span>📌 Title — The Most Important 150 Characters You'll Ever Write</span><span class="acc-icon">+</span></div>
+      <div class="acc-body">Structure: <strong>[Brand] + [Product Name] + [Size/Quantity] + [Top Benefit] + [Secondary Benefit]</strong><br/><br/>Example: "TechEdge Wireless Earbuds 2024 — 40-Hour Battery, Active Noise Cancellation, IPX5 Waterproof — Black"<br/><br/>Include keywords people actually search for. Think about what your customer types into the search bar.</div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)"><span>📸 Photos — 7 Images That Do the Selling For You</span><span class="acc-icon">+</span></div>
+      <div class="acc-body">Image 1: Clean white background hero shot.<br/>Image 2: Product in use / lifestyle photo.<br/>Image 3: Close-up of key features or details.<br/>Image 4: Size comparison or dimensions.<br/>Image 5: Infographic highlighting top 3 benefits.<br/>Image 6: Back of packaging / ingredients / specs.<br/>Image 7: Bundle or what's in the box.<br/><br/>All images minimum 1000×1000px. White or neutral background for main image.</div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)"><span>✍️ Description — Sell the Outcome, Not the Product</span><span class="acc-icon">+</span></div>
+      <div class="acc-body">Lead with the customer's problem: "Tired of earphones that die mid-commute?"<br/>Follow with your solution: "These wireless earbuds deliver 40 hours of uninterrupted listening..."<br/>List features as benefits: "40hr battery life = 2 full days of music without charging."<br/>Include a clear reason to buy today: "Backed by 800+ 5-star reviews from SA customers."<br/>End with a reassurance: "30-day return policy. Ship nationwide within 1–3 business days."</div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)"><span>🔍 Keywords — How Customers Find You</span><span class="acc-icon">+</span></div>
+      <div class="acc-body">Takealot uses keyword matching in titles and bullets. Research keywords by:<br/>— Typing your product in Takealot search and noting autocomplete suggestions<br/>— Looking at top competitor titles and copying their keyword structure<br/>— Thinking of synonyms (earphones / earbuds / headphones / wireless audio)<br/><br/>Never stuff keywords awkwardly. Work them naturally into your title and description.</div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)"><span>⭐ Reviews — Social Proof That Closes the Sale</span><span class="acc-icon">+</span></div>
+      <div class="acc-body">Products with 50+ reviews convert at 4.6× the rate of products with fewer than 5 reviews.<br/><br/>How to get reviews fast:<br/>— Include a card in your packaging asking for an honest review<br/>— Ensure product quality is excellent so reviews are naturally positive<br/>— Respond to all reviews — especially negative ones — professionally and helpfully<br/><br/>Never fake reviews. Takealot removes sellers for this permanently.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 8 — PRICING STRATEGY
+══════════════════════════════════════ -->
+<div class="page" id="p8">
+  <div class="eyebrow fade-1">Chapter 07</div>
+  <h2 class="title fade-2">Pricing Strategy —<br/>Profit Without <em>Guessing</em></h2>
+  <p class="body-text fade-3">Most new sellers price incorrectly — either too low (killing their profits) or too high (killing their conversions). Here is the exact formula to price for maximum profit.</p>
+
+  <h3 class="sub fade-3">Understanding Takealot's Fee Structure</h3>
+  <div class="data-table fade-3">
+    <table class="data-table" style="width:100%;">
+      <thead><tr><th>Fee Type</th><th>Typical Range</th><th>When It Applies</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Success Fee (Commission)</strong></td><td class="gold-val">8% – 15%</td><td>On every sale. Varies by category.</td></tr>
+        <tr><td><strong>Fulfilment Fee (JIT)</strong></td><td class="gold-val">R12 – R45</td><td>Per unit picked and packed by Takealot</td></tr>
+        <tr><td><strong>Storage Fee (JIT)</strong></td><td class="gold-val">R0.08 – R0.25/day</td><td>Per unit stored in Takealot warehouse</td></tr>
+        <tr><td><strong>Lead Model Shipping</strong></td><td class="gold-val">R75 – R180</td><td>You pay your courier per order</td></tr>
+        <tr><td><strong>VAT (if VAT registered)</strong></td><td class="gold-val">15%</td><td>On all fees charged by Takealot</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">🧮 Revenue Calculator — Find Your Real Profit</h3>
+  <div class="calc-section fade-4">
+    <div class="calc-row">
+      <div>
+        <div class="calc-label">Selling Price (R)</div>
+        <input class="calc-input" type="number" id="sellPrice" value="350" oninput="calcProfit()"/>
+      </div>
+      <div>
+        <div class="calc-label">Your Cost Price (R)</div>
+        <input class="calc-input" type="number" id="costPrice" value="120" oninput="calcProfit()"/>
+      </div>
+    </div>
+    <div class="calc-row">
+      <div>
+        <div class="calc-label">Takealot Commission % (8–15)</div>
+        <input class="calc-input" type="number" id="commPct" value="12" oninput="calcProfit()"/>
+      </div>
+      <div>
+        <div class="calc-label">Shipping / Fulfilment Cost (R)</div>
+        <input class="calc-input" type="number" id="shipCost" value="35" oninput="calcProfit()"/>
+      </div>
+    </div>
+    <div class="calc-result">
+      <div class="calc-result-num" id="profitResult">R0</div>
+      <div class="calc-result-label">Estimated Profit Per Unit</div>
+      <div style="margin-top:.8rem;font-size:.72rem;color:var(--muted);" id="marginResult">Margin: 0%</div>
+    </div>
+    <p style="font-size:.68rem;color:var(--muted);margin-top:.8rem;">Calculation: Selling Price − Cost Price − (Selling Price × Commission%) − Shipping. Excludes VAT.</p>
+  </div>
+
+  <div class="tip-box fade-5">
+    <div class="tip-tag">💡 Pricing Rule of Thumb</div>
+    <div class="tip-text">Your selling price should be <strong>at least 3× your landed cost price</strong> to comfortably absorb all Takealot fees and still make a healthy profit. If 3× puts you above the market price — you need a cheaper supplier, not a lower price.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 9 — INVENTORY MANAGEMENT
+══════════════════════════════════════ -->
+<div class="page" id="p9">
+  <div class="eyebrow fade-1">Chapter 08</div>
+  <h2 class="title fade-2">Inventory Management —<br/>Never <em>Run Out</em> Again</h2>
+  <p class="body-text fade-3">Running out of stock is one of the most damaging things that can happen to your Takealot seller account. You lose your ranking position, your sales momentum, and sometimes your reviews drop too.</p>
+
+  <div class="stat-grid fade-3">
+    <div class="stat-card"><div class="stat-num">72%</div><div class="stat-label">Ranking Drop After Stockout</div><div class="stat-detail">Products lose an average of 72% of their search ranking after going out of stock for 7+ days</div></div>
+    <div class="stat-card"><div class="stat-num">14 Days</div><div class="stat-label">Average Recovery Time</div><div class="stat-detail">It takes 2 weeks on average to recover search ranking after restocking from a stockout</div></div>
+    <div class="stat-card"><div class="stat-num">3×</div><div class="stat-label">Reorder Safety Stock</div><div class="stat-detail">Always maintain 3× your average monthly sales as safety buffer stock</div></div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">Your Inventory Formula</h3>
+  <div class="gold-box fade-4">
+    <div class="tip-tag">📊 The Reorder Formula</div>
+    <div class="tip-text"><strong>Reorder Point = (Average Daily Sales × Lead Time in Days) + Safety Stock</strong><br/><br/>Example: You sell 5 units/day. Your supplier takes 21 days. Safety stock = 30 units.<br/>Reorder Point = (5 × 21) + 30 = <strong>135 units remaining = time to reorder</strong></div>
+  </div>
+
+  <h3 class="sub fade-4" style="margin-top:1.5rem;">Inventory Management Checklist</h3>
+  <ul class="check-list fade-5">
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Track daily sales in a simple spreadsheet (units sold per day, by product)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Set a reorder alert level for each product in your system</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Build relationships with at least 2 suppliers per product (backup supplier)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Order 4–6 weeks before peak seasons (November for Black Friday, December for Christmas)</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Never rely on a single product — always have 3–5 SKUs running simultaneously</li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div>Review slow-moving stock monthly and consider promotions to clear before storage fees stack up</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 10 — RANKINGS & ALGORITHM
+══════════════════════════════════════ -->
+<div class="page" id="p10">
+  <div class="eyebrow fade-1">Chapter 09</div>
+  <h2 class="title fade-2">Hacking the <em>Takealot</em><br/>Search Algorithm</h2>
+  <p class="body-text fade-3">Takealot's search algorithm determines which products appear first when customers search. Understanding what it rewards gives you an unfair advantage over sellers who don't know this.</p>
+
+  <div class="pull fade-3">"Rank #1 on Takealot search and you can stop worrying about marketing. The platform becomes your sales team."</div>
+
+  <h3 class="sub fade-4">What the Algorithm Rewards</h3>
+  <div class="feat-grid fade-4">
+    <div class="feat-card"><div class="feat-icon">📈</div><div class="feat-name">Sales Velocity</div><div class="feat-desc">The more units you sell, the higher you rank. Getting early sales — even at a small loss — boosts your long-term position.</div></div>
+    <div class="feat-card"><div class="feat-icon">⭐</div><div class="feat-name">Review Quality & Quantity</div><div class="feat-desc">More reviews + higher rating = better ranking. 4.2+ stars is the threshold where trust significantly increases.</div></div>
+    <div class="feat-card"><div class="feat-icon">📸</div><div class="feat-name">Listing Completeness</div><div class="feat-desc">Full title, all bullet points filled, multiple high-quality images, and complete specifications rank higher.</div></div>
+    <div class="feat-card"><div class="feat-icon">📦</div><div class="feat-name">Stock Availability</div><div class="feat-desc">Products that are always in stock rank above those that go out of stock. Consistency matters.</div></div>
+    <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-name">Fast Dispatch Speed</div><div class="feat-desc">Lead model sellers who dispatch within 24 hours rank better. JIT sellers automatically get the delivery speed badge.</div></div>
+    <div class="feat-card"><div class="feat-icon">💰</div><div class="feat-name">Competitive Pricing</div><div class="feat-desc">Takealot won't show your product prominently if it's dramatically overpriced versus identical items. Stay within 10% of competitors.</div></div>
+  </div>
+
+  <div class="divider fade-5"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <div class="tip-box fade-5">
+    <div class="tip-tag">🚀 Ranking Launch Strategy</div>
+    <div class="tip-text">When launching a new product, price it <strong>10–15% below competitors for the first 30 days</strong>. This drives early sales velocity, which boosts your search ranking. Once you reach 50+ reviews and a top-5 position, raise your price to your target. This is called the "ranking launch" and it is the fastest legitimate way to climb Takealot search results.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 11 — PROMOTIONS & TAKEALOT ADS
+══════════════════════════════════════ -->
+<div class="page" id="p11">
+  <div class="eyebrow fade-1">Chapter 10</div>
+  <h2 class="title fade-2">Promotions & Ads —<br/>Your <em>Growth Accelerator</em></h2>
+  <p class="body-text fade-3">Once your listing is optimised and you have some reviews, it is time to pour fuel on the fire. Takealot has powerful promotional tools that most sellers don't fully use.</p>
+
+  <h3 class="sub fade-3">Takealot Promotional Opportunities</h3>
+  <div class="data-table fade-3">
+    <table class="data-table" style="width:100%;">
+      <thead><tr><th>Promotion Type</th><th>What It Is</th><th>Best For</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Daily Deals</strong></td><td>Featured prominently on homepage for 24h</td><td>High-volume products</td><td class="gold-val">Discount required (20%+)</td></tr>
+        <tr><td><strong>Promo Listings</strong></td><td>Boosted visibility in search results</td><td>New product launches</td><td class="em-val">Paid ad spend</td></tr>
+        <tr><td><strong>Black Friday</strong></td><td>Massive SA shopping event (November)</td><td>All sellers</td><td class="gold-val">Deep discount required</td></tr>
+        <tr><td><strong>Clearance</strong></td><td>Move slow-moving stock fast</td><td>Old or excess stock</td><td class="em-val">Reduced price</td></tr>
+        <tr><td><strong>Bundle Deals</strong></td><td>List 2–3 products as a set at a discount</td><td>Increasing order value</td><td class="em-val">Packaging cost only</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">Black Friday — The Biggest Opportunity of the Year</h3>
+  <div class="stat-grid fade-4">
+    <div class="stat-card"><div class="stat-num">6×</div><div class="stat-label">Average Sales Increase</div><div class="stat-detail">Top Takealot sellers see 6× their normal daily sales volume during Black Friday week</div></div>
+    <div class="stat-card"><div class="stat-num">8 Weeks</div><div class="stat-label">Preparation Time Needed</div><div class="stat-detail">Start ordering extra stock and preparing promotions 8 weeks before Black Friday</div></div>
+    <div class="stat-card"><div class="stat-num">R1.2B+</div><div class="stat-label">Takealot BF Revenue 2023</div><div class="stat-detail">Takealot's single biggest revenue day is Black Friday — and you can be part of it</div></div>
+  </div>
+
+  <div class="tip-box fade-5">
+    <div class="tip-tag">💡 Promotion Hack</div>
+    <div class="tip-text">Before running a promotion, <strong>temporarily increase your regular price by 20%</strong> for 2 weeks, then drop it back to your normal price and call it a "sale." This is legal and widely used. Just ensure the "sale" price is still profitable for you. Your listing will show the percentage saved, which dramatically increases clicks.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 12 — CUSTOMER SERVICE
+══════════════════════════════════════ -->
+<div class="page" id="p12">
+  <div class="eyebrow fade-1">Chapter 11</div>
+  <h2 class="title fade-2">Customer Service —<br/>The Secret to <em>5-Star Reviews</em></h2>
+  <p class="body-text fade-3">Your seller rating on Takealot is everything. A rating below 4.0 will cause Takealot to suppress your listings. Excellent service is not optional — it is your survival strategy.</p>
+
+  <div class="stat-grid fade-3">
+    <div class="stat-card"><div class="stat-num">94%</div><div class="stat-label">Return Rate for Good Experience</div><div class="stat-detail">Customers who have a great experience return to the same seller 94% of the time</div></div>
+    <div class="stat-card"><div class="stat-num">4.2★</div><div class="stat-label">Minimum Safe Rating</div><div class="stat-detail">Keep your seller rating above 4.2 or face listing suppression and lower search visibility</div></div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">How to Handle Negative Reviews Like a Pro</h3>
+  <div class="step-list fade-4">
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">1</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Respond within 24 hours — always</div><div class="step-desc">Never leave a negative review unanswered. A professional response shows other customers you care and often leads the unhappy customer to update their review.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">2</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Acknowledge, apologise, and offer a solution</div><div class="step-desc">Template: "Thank you for your feedback. We're sorry to hear about your experience. Please contact us directly at [email] and we will resolve this for you immediately."</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">3</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title">Fix the root cause</div><div class="step-desc">If 3 people mention the same problem, it IS a problem. Fix the product, the packaging, or the description. Don't just respond — improve.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">4</div></div>
+      <div class="step-body"><div class="step-title">Make it right beyond expectations</div><div class="step-desc">When you fix a problem and go above and beyond, unhappy customers become your loudest advocates. They often update their review from 1 star to 5 stars.</div></div>
+    </div>
+  </div>
+
+  <div class="gold-box fade-5">
+    <div class="tip-tag">⭐ Review Building Strategy</div>
+    <div class="tip-text">Include a small card in every package that says: <em>"Your honest review means the world to a small SA business. If you love it, please leave us a review on Takealot — it takes 30 seconds and helps us keep doing what we love."</em> This simple addition can double your review rate.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 13 — SCALING UP
+══════════════════════════════════════ -->
+<div class="page" id="p13">
+  <div class="eyebrow fade-1">Chapter 12</div>
+  <h2 class="title fade-2">Scaling from Side Hustle<br/>to <em>Full Business</em></h2>
+  <p class="body-text fade-3">Once you have 1–2 products performing consistently, the path to a 6-figure Takealot business is about <strong>systemising, expanding, and reinvesting</strong> — not working harder.</p>
+
+  <div class="pull fade-3">"The first R10,000 month on Takealot proves the model works. The first R100,000 month proves your system works. Build the system."</div>
+
+  <h3 class="sub fade-4">The 4 Stages of a Takealot Business</h3>
+  <div class="tracker fade-4" id="scaleTracker">
+    <div class="track-step done" onclick="setTracker(0)">Stage 1<br/>Launch</div>
+    <div class="track-step active" onclick="setTracker(1)">Stage 2<br/>Traction</div>
+div class="tip-text">You have 1–3 products generating consistent sales. Focus: increase reviews, expand to 5–10 products, introduce JIT model for your bestsellers, and start tracking all metrics in a spreadsheet.</div>
+  </div>
+
+  <div class="divider fade-5"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-5">Scaling Milestones & What to Do at Each Stage</h3>
+  <div class="data-table fade-5">
+    <table class="data-table" style="width:100%;">
+      <thead><tr><th>Monthly Revenue</th><th>Focus Area</th><th>Next Action</th></tr></thead>
+      <tbody>
+        <tr><td><strong>R0 – R5,000</strong></td><td>Product-market fit</td><td class="em-val">Get to 20+ reviews on your first product</td></tr>
+        <tr><td><strong>R5k – R20,000</strong></td><td>Listing optimisation</td><td class="gold-val">Add 2–3 more products, switch to JIT</td></tr>
+        <tr><td><strong>R20k – R50,000</strong></td><td>Systems & automation</td><td class="em-val">Hire a VA, automate ordering, run promotions</td></tr>
+        <tr><td><strong>R50k – R100,000</strong></td><td>Brand building</td><td class="gold-val">Private label, brand store, Takealot ads</td></tr>
+        <tr><td><strong>R100k+</strong></td><td>Expansion</td><td class="em-val">New categories, wholesale to retailers, staff</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 14 — MISTAKES TO AVOID
+══════════════════════════════════════ -->
+<div class="page" id="p14">
+  <div class="eyebrow fade-1">Chapter 13</div>
+  <h2 class="title fade-2">The 10 Mistakes That<br/><em>Kill</em> New Sellers</h2>
+  <p class="body-text fade-3">These are the most common — and most expensive — mistakes new Takealot sellers make. Avoiding even 3 of these will save you months of frustration and thousands of rands.</p>
+
+  <div class="step-list fade-3">
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Ordering Too Much Stock Before Validating</div><div class="step-desc">Always test with minimum quantities first (30–50 units). Validate sales before ordering 500 units of something that might not sell.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Pricing Without Calculating All Fees</div><div class="step-desc">Many sellers only factor in their cost price and Takealot's commission — forgetting VAT, shipping, storage, and returns. Use the calculator on page 8 every time.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Ignoring Listing Quality</div><div class="step-desc">Blurry photos, incomplete titles, and generic descriptions are invisible on Takealot. Your listing competes with thousands of others every day.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Running Out of Stock</div><div class="step-desc">Stockouts destroy your search ranking. Set reorder alerts and always maintain safety stock, especially before peak seasons.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div><div class="step-vline"></div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Selling Branded Products Without Rights</div><div class="step-desc">This leads to immediate suspension. If you don't have a distributor agreement or brand authorization letter, do not list branded goods.</div></div>
+    </div>
+    <div class="step-item visible">
+      <div class="step-spine"><div class="step-node">✗</div></div>
+      <div class="step-body"><div class="step-title" style="color:#E8908A;">Ignoring Negative Reviews</div><div class="step-desc">Every unanswered negative review costs you future sales. Respond within 24 hours, every single time, professionally and helpfully.</div></div>
+    </div>
+  </div>
+
+  <div class="warn-box fade-4">
+    <strong>🚨 Account Suspension Warning:</strong> Takealot will suspend your account for: selling counterfeit goods, fake reviews, repeatedly late dispatching, poor seller rating below 3.5, or selling restricted products. Read their seller policies thoroughly before listing anything.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 15 — TOOLS & SYSTEMS
+══════════════════════════════════════ -->
+<div class="page" id="p15">
+  <div class="eyebrow fade-1">Chapter 14</div>
+  <h2 class="title fade-2">Your Seller Toolkit —<br/><em>Work Smarter</em> Not Harder</h2>
+  <p class="body-text fade-3">The best Takealot sellers are not the ones who work the most hours. They are the ones who have the right systems, tools, and automations working while they focus on growth.</p>
+
+  <div class="feat-grid fade-3">
+    <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-name">Takealot Seller Portal</div><div class="feat-desc">Your command centre. Track sales, manage listings, view reports, handle returns, and communicate with Takealot support.</div></div>
+    <div class="feat-card"><div class="feat-icon">📋</div><div class="feat-name">Google Sheets / Excel</div><div class="feat-desc">Build a simple tracker: daily sales per SKU, running stock levels, reorder points, profit per unit. Visibility = control.</div></div>
+    <div class="feat-card"><div class="feat-icon">🎨</div><div class="feat-name">Canva Pro</div><div class="feat-desc">Create professional product infographic images, lifestyle photos with text overlays, and promotional graphics in minutes.</div></div>
+    <div class="feat-card"><div class="feat-icon">📦</div><div class="feat-name">Courier Guy / Pargo / RAM</div><div class="feat-desc">For Lead Model sellers — compare courier rates and negotiate volume discounts as your order volume grows.</div></div>
+    <div class="feat-card"><div class="feat-icon">🤖</div><div class="feat-name">Inventory Management Apps</div><div class="feat-desc">Tools like Cin7, TradeGecko, or Shopify (as a backend) can automate stock tracking across multiple sales channels.</div></div>
+    <div class="feat-card"><div class="feat-icon">📸</div><div class="feat-name">Remove.bg + Lightroom Mobile</div><div class="feat-desc">Free and affordable photo editing. Clean white background product shots (required by Takealot) in under 2 minutes per image.</div></div>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">Your Weekly Seller Routine (30 Minutes a Day)</h3>
+  <div class="timeline fade-4">
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Monday</div><div class="tl-title">Review Weekly Sales Report</div><div class="tl-desc">Check which products are growing, which are slowing, and whether any need a price adjustment.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Tuesday</div><div class="tl-title">Check Stock Levels</div><div class="tl-desc">Update your stock tracker. Are any products near their reorder point? Place orders before you run out.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Wednesday</div><div class="tl-title">Respond to Reviews & Questions</div><div class="tl-desc">Check for new reviews. Respond to all of them. Answer any product questions from potential buyers.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Friday</div><div class="tl-title">Competitive Pricing Check</div><div class="tl-desc">Are competitors running promotions? Has anyone undercut your price significantly? Adjust as needed.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 16 — 90-DAY PLAN
+══════════════════════════════════════ -->
+<div class="page" id="p16">
+  <div class="eyebrow fade-1">Chapter 15</div>
+  <h2 class="title fade-2">Your 90-Day <em>Launch Plan</em> —<br/>From Zero to First Sales</h2>
+  <p class="body-text fade-3">Follow this exact sequence and you will go from complete beginner to a generating revenue on Takealot within 90 days — without wasted time or expensive mistakes.</p>
+
+  <div class="timeline fade-3">
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 1–14 — Foundation</div><div class="tl-title">Research, Register, Source</div><div class="tl-desc">Complete your seller registration. Research 5 product opportunities using the criteria from Chapter 4. Order your first test batch of 30–50 units from your chosen supplier.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 15–25 — Launch</div><div class="tl-title">List & Optimise Your First Product</div><div class="tl-desc">Create your listing using the 5-part formula. Take or commission professional photos. Write a keyword-rich title and benefit-driven description. Launch at a competitive price.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 26–45 — Traction</div><div class="tl-title">Get Your First 20 Reviews</div><div class="tl-desc">Include review request cards in packages. Share your Takealot listing with friends and family to get the first sales. Respond to every review. Do not touch the price yet.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 46–60 — Optimise</div><div class="tl-title">Refine Based on Data</div><div class="tl-desc">Review your listing analytics in the seller portal. Are people clicking but not buying? (Improve photos/description). Not clicking at all? (Improve title/keywords). Adjust accordingly.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 61–75 — Expand</div><div class="tl-title">Add Products 2 and 3</div><div class="tl-desc">With your first product generating consistent sales, add complementary products. Each new product adds revenue without starting from scratch — you now have a system.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Days 76–90 — Scale</div><div class="tl-title">Scale What's Working</div><div class="tl-desc">Double your stock order for your bestseller. Apply for Takealot promotions. Set up your weekly management routine. Reinvest 80% of profit back into inventory.</div></div>
+  </div>
+
+  <div class="tip-box fade-4">
+    <div class="tip-tag">🎯 Your Day 1 Task</div>
+    <div class="tip-text">Open Takealot.com right now. Search for a product you're considering selling. Count the number of sellers. Look at the top 3 listings. Note their price, review count, and title structure. That 15-minute exercise will tell you more about your opportunity than a week of Googling.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 17 — QUIZ / SELF ASSESSMENT
+══════════════════════════════════════ -->
+<div class="page" id="p17">
+  <div class="eyebrow fade-1">Chapter 16</div>
+  <h2 class="title fade-2">Are You <em>Ready</em> to Sell<br/>on Takealot?</h2>
+  <p class="body-text fade-3">Answer these 3 quick questions to assess where you are and what your smartest next move is.</p>
+
+  <div class="quiz-q fade-3">
+    <h4>Question 1: Where are you in your Takealot journey?</h4>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="selectOpt(this,'q1','a')">I haven't started yet — completely new to this</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q1','b')">I'm registered but haven't listed anything yet</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q1','c')">I have listings but not making consistent sales</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q1','d')">I'm making sales and want to scale faster</button>
+    </div>
+    <div class="quiz-result" id="q1res">
+      <span id="q1text"></span>
+    </div>
+  </div>
+
+  <div class="quiz-q fade-4">
+    <h4>Question 2: What's your biggest challenge right now?</h4>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="selectOpt(this,'q2','a')">Finding the right product to sell</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q2','b')">Understanding the fees and making a profit</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q2','c')">Getting traffic and sales to my listings</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q2','d')">Managing stock and fulfilment as I grow</button>
+    </div>
+    <div class="quiz-result" id="q2res">
+      <span id="q2text"></span>
+    </div>
+  </div>
+
+  <div class="quiz-q fade-5">
+    <h4>Question 3: What's your monthly revenue goal?</h4>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="selectOpt(this,'q3','a')">R5,000 – R15,000 (side income)</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q3','b')">R20,000 – R50,000 (replace my job)</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q3','c')">R50,000 – R100,000 (serious business)</button>
+      <button class="quiz-opt" onclick="selectOpt(this,'q3','d')">R100,000+ (scale and hire)</button>
+    </div>
+    <div class="quiz-result" id="q3res">
+      <span id="q3text"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 18 — REAL NUMBERS / CASE STUDY
+══════════════════════════════════════ -->
+<div class="page" id="p18">
+  <div class="eyebrow fade-1">Chapter 17</div>
+  <h2 class="title fade-2">Real Numbers —<br/>What <em>Success</em> Actually Looks Like</h2>
+  <p class="body-text fade-3">Here is a realistic breakdown of what a Takealot seller's numbers look like at different stages — so you know exactly what to aim for.</p>
+
+  <h3 class="sub fade-3">Example: A Seller Doing R50,000/Month</h3>
+  <div class="data-table fade-3">
+    <table class="data-table" style="width:100%;">
+      <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Number of Products</strong></td><td class="gold-val">8 active SKUs</td><td>3 bestsellers drive 70% of revenue</td></tr>
+        <tr><td><strong>Average Selling Price</strong></td><td class="gold-val">R320</td><td>Sweet spot for margin and volume</td></tr>
+        <tr><td><strong>Units Sold / Month</strong></td><td class="em-val">~156 units</td><td>About 5 sales per day across all products</td></tr>
+        <tr><td><strong>Takealot Fees (avg 12%)</strong></td><td>–R6,000</td><td>Commission on total revenue</td></tr>
+        <tr><td><strong>Total Cost of Goods</strong></td><td>–R16,000</td><td>At 40% of revenue</td></tr>
+        <tr><td><strong>Shipping / Fulfilment</strong></td><td>–R4,500</td><td>JIT fees for warehouse products</td></tr>
+        <tr><td><strong>Net Profit</strong></td><td class="em-val" style="font-size:1rem;font-weight:700;">R23,500/month</td><td>47% net margin — excellent for e-commerce</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider fade-4"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-4">The Compounding Effect of Reinvestment</h3>
+  <div class="stat-grid fade-4">
+    <div class="stat-card"><div class="stat-num">Month 3</div><div class="stat-label">R8,000 – R15,000 profit</div><div class="stat-detail">1–3 products. Learning the system. Reinvesting everything.</div></div>
+    <div class="stat-card"><div class="stat-num">Month 6</div><div class="stat-label">R20,000 – R35,000 profit</div><div class="stat-detail">5–8 products. Reviews building. Traffic growing organically.</div></div>
+    <div class="stat-card"><div class="stat-num">Month 12</div><div class="stat-label">R50,000 – R80,000 profit</div><div class="stat-detail">10–15 products. Systems in place. Scalable and predictable.</div></div>
+  </div>
+
+  <div class="pull fade-5">"The sellers who reach R100k/month are not smarter than you. They simply started, stayed consistent, and reinvested every rand of profit back into growing."</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 19 — WHY JOIN THE PROGRAM
+══════════════════════════════════════ -->
+<div class="page" id="p19">
+  <div class="eyebrow fade-1">Chapter 18</div>
+  <h2 class="title fade-2">You Have the Blueprint.<br/>Now You Need the <em>Support.</em></h2>
+  <p class="body-text fade-3">This playbook gives you everything you need to know. But knowledge alone is not what separates sellers who succeed from those who give up. It is <strong>mentorship, accountability, and community</strong> — and that is what the program delivers.</p>
+
+  <div class="divider fade-3"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <h3 class="sub fade-3">Why Most Sellers Fail — and Why Program Members Don't</h3>
+  <div class="feat-grid fade-4">
+    <div class="feat-card"><div class="feat-icon">🗺️</div><div class="feat-name">No Clear Path</div><div class="feat-desc">Solo sellers waste months figuring out what to do first. Program members get a step-by-step roadmap from Day 1.</div></div>
+    <div class="feat-card"><div class="feat-icon">❓</div><div class="feat-name">No One to Ask</div><div class="feat-desc">When you hit a problem alone, you're stuck. Program members get direct access to ask questions and get real answers — fast.</div></div>
+    <div class="feat-card"><div class="feat-icon">😔</div><div class="feat-name">No Accountability</div><div class="feat-desc">Starting alone means it's easy to quit when things get hard. Community accountability keeps you moving forward.</div></div>
+    <div class="feat-card"><div class="feat-icon">💸</div><div class="feat-name">Expensive Mistakes</div><div class="feat-desc">Solo sellers make costly errors — wrong products, wrong pricing, wrong suppliers. Program members learn from others' mistakes instead.</div></div>
+  </div>
+
+  <div class="divider fade-5"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+
+  <div class="program-cta fade-5">
+    <div class="program-cta-inner">
+      <div class="program-badge">⬡ Limited Intake Open Now</div>
+      <div class="program-title">The Takealot Seller <em>Accelerator Program</em></div>
+      <p class="program-desc">The complete done-with-you program to launch, optimise, and scale your Takealot business — with direct mentorship, weekly live sessions, and a community of serious sellers.</p>
+      <div class="program-features">
+        <span class="prog-feat">Step-by-step curriculum</span>
+        <span class="prog-feat">Live weekly coaching calls</span>
+        <span class="prog-feat">Private seller community</span>
+        <span class="prog-feat">Product research support</span>
+        <span class="prog-feat">Done-for-you listing templates</span>
+        <span class="prog-feat">Supplier contact database</span>
+        <span class="prog-feat">Lifetime access to materials</span>
+        <span class="prog-feat">Direct messaging with your mentor</span>
+      </div>
+      <button class="cta-btn" onclick="goToPage(20)">Join the Program — Apply Now ◆</button>
+      <div class="cta-sub">Limited spots available per intake · Application required</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 20 — FINAL CTA / APPLICATION
+══════════════════════════════════════ -->
+<div class="page" id="p20">
+  <div class="final-hero">
+    <div class="cover-gem fade-1" style="height:50px;margin-bottom:1.5rem;"></div>
+    <div class="eyebrow fade-1" style="justify-content:center;">You've Completed the Playbook</div>
+    <h1 class="display fade-2" style="text-align:center;">
+      Your <em>Takealot</em><br/>
+      Journey Starts<br/>
+      <span class="em">Right Now.</span>
+    </h1>
+    <p class="body-text fade-3" style="text-align:center;max-width:540px;margin:0 auto 2.5rem;">
+      You now have the strategy, the formulas, the checklists, and the roadmap. The question is: will you implement alone — or with expert guidance that compresses your timeline from months to weeks?
+    </p>
+
+    <div class="stat-grid fade-3" style="max-width:640px;margin:0 auto 3rem;">
+      <div class="stat-card" style="text-align:center;"><div class="stat-num">90</div><div class="stat-label">Days to First Sales</div><div class="stat-detail">Average time for program members to generate consistent monthly revenue</div></div>
+      <div class="stat-card" style="text-align:center;"><div class="stat-num">R35K</div><div class="stat-label">Avg Month-6 Revenue</div><div class="stat-detail">Average monthly revenue for program members at the 6-month mark</div></div>
+      <div class="stat-card" style="text-align:center;"><div class="stat-num">94%</div><div class="stat-label">Completion Rate</div><div class="stat-detail">Of students who join complete the program and launch their store</div></div>
+    </div>
+
+    <div class="program-cta fade-4" style="text-align:left;">
+      <div class="program-cta-inner">
+        <div class="program-title" style="text-align:center;">Ready to <em>Stop Planning</em> and Start Selling?</div>
+        <p class="program-desc" style="text-align:center;">Join the Takealot Seller Accelerator Program and get everything you need to build a profitable, scalable Takealot business — with real support every step of the way.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;max-width:600px;margin:1.5rem auto;">
+          <div class="tip-box" style="margin:0;">
+            <div class="tip-tag">✓ What You Get</div>
+            <div class="tip-text" style="font-size:.8rem;">Full curriculum access · Live coaching calls · Private community · Supplier database · Listing templates · Personal mentorship · Product research tools</div>
+          </div>
+          <div class="gold-box" style="margin:0;">
+            <div class="tip-tag">✓ Who It's For</div>
+            <div class="tip-text" style="font-size:.8rem;">Complete beginners to Takealot · Sellers stuck under R10k/month · Anyone serious about building a real online income in South Africa</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:2rem;">
+          <button class="cta-btn" style="margin-bottom:1rem;font-size:.85rem;padding:1.1rem 3rem;">
+            Apply for the Program ◆
+          </button>
+          <br/>
+          <button class="cta-btn em" style="margin-bottom:1rem;font-size:.8rem;padding:.9rem 2rem;" onclick="goToPage(1)">
+            ↑ Start the Playbook Again
+          </button>
+          <div class="cta-sub" style="margin-top:1rem;">Applications reviewed within 24 hours · Limited intake per cohort</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider fade-5" style="max-width:400px;margin:2rem auto;"><div class="div-line"></div><div class="div-gem">◆</div><div class="div-line r"></div></div>
+    <p class="body-text fade-5" style="text-align:center;font-size:.78rem;color:var(--muted);">
+      This playbook was built for serious South African entrepreneurs who are ready to use Takealot's platform as their path to financial freedom. Every strategy in here works. The only question is whether you'll use them.
+    </p>
+  </div>
+</div>
+
+<!-- PAGE NAV -->
+<div class="page-nav">
+  <button class="pnav-btn" id="prevBtn" onclick="goToPage(currentPage-1)" disabled>← Prev</button>
+  <span class="page-counter" id="pageCounter">1 / 20</span>
+  <button class="pnav-btn" id="nextBtn" onclick="goToPage(currentPage+1)">Next →</button>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animC(){
+  cur.style.left=(mx-4)+'px';cur.style.top=(my-4)+'px';
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  cur2.style.left=(rx-16)+'px';cur2.style.top=(ry-16)+'px';
+  requestAnimationFrame(animC);
+})();
+document.querySelectorAll('button,a,.feat-card,.stat-card,.acc-header,.quiz-opt,.track-step,.pnav-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(3)';cur2.style.transform='scale(1.5)';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';cur2.style.transform='scale(1)';});
+});
+
+// ── PAGE SYSTEM ──
+const TOTAL=20;
+let currentPage=1;
+
+function buildNavDots(){
+  const c=document.getElementById('navDots');
+  c.innerHTML='';
+  for(let i=1;i<=TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='ndot'+(i===currentPage?' active':(i<currentPage?' done':''));
+    d.title='Page '+i;
+    d.onclick=(()=>{const p=i;return()=>goToPage(p);})();
+    c.appendChild(d);
+  }
+}
+
+function goToPage(n){
+  if(n<1||n>TOTAL)return;
+  document.getElementById('p'+currentPage).classList.remove('active');
+  currentPage=n;
+  const pg=document.getElementById('p'+n);
+  pg.classList.add('active');
+  window.scrollTo(0,0);
+  document.getElementById('prevBtn').disabled=n===1;
+  document.getElementById('nextBtn').disabled=n===TOTAL;
+  document.getElementById('pageCounter').textContent=n+' / '+TOTAL;
+  document.getElementById('curPage').textContent=n;
+  buildNavDots();
+  updateProgress();
+  // trigger step animations
+  setTimeout(()=>{
+    pg.querySelectorAll('.step-item').forEach((el,i)=>{
+      setTimeout(()=>el.classList.add('visible'),i*80);
+    });
+  },100);
+}
+
+function updateProgress(){
+  const pct=((currentPage-1)/(TOTAL-1))*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+}
+
+buildNavDots();
+
+// ── ACCORDION ──
+function toggleAcc(header){
+  const item=header.parentElement;
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+
+// ── CHECKBOXES ──
+function toggleCheck(el){
+  el.classList.toggle('done');
+  el.textContent=el.classList.contains('done')?'✓':'';
+}
+// init check items
+document.querySelectorAll('.check-box').forEach(b=>{
+  if(!b.getAttribute('onclick'))b.setAttribute('onclick','toggleCheck(this)');
+});
+
+// ── PROFIT CALCULATOR ──
+function calcProfit(){
+  const sell=parseFloat(document.getElementById('sellPrice').value)||0;
+  const cost=parseFloat(document.getElementById('costPrice').value)||0;
+  const comm=parseFloat(document.getElementById('commPct').value)||0;
+  const ship=parseFloat(document.getElementById('shipCost').value)||0;
+  const fee=sell*(comm/100);
+  const profit=sell-cost-fee-ship;
+  const margin=sell>0?((profit/sell)*100).toFixed(1):0;
+  document.getElementById('profitResult').textContent='R'+profit.toFixed(2);
+  const r=document.getElementById('marginResult');
+  r.textContent='Margin: '+margin+'% | Commission: R'+fee.toFixed(2);
+  document.getElementById('profitResult').style.color=profit>0?'var(--gold)':'#E8908A';
+}
+calcProfit();
+
+// ── QUIZ ──
+const q1answers={
+  a:"You're at the perfect starting point. Work through this playbook from page 1 and follow the 90-day plan exactly. The most important thing right now is completing your registration and choosing your first product.",
+  b:"Great — you're closer than you think. Your next move is finding your winning product using the 5 criteria in Chapter 4, then creating your first listing using the formula in Chapter 6.",
+  c:"This is the most common challenge. The answer is almost always listing quality and reviews. Go back to Chapter 6 and audit your listing against the 5-part formula. Then focus on getting to 20+ reviews.",
+  d:"You're ready to scale. Focus on adding more products, switching bestsellers to JIT, and running your first Takealot promotions. The program can help you do this 3× faster with expert guidance."
+};
+const q2answers={
+  a:"Chapter 4 and 5 of this playbook cover exactly this. The 5 criteria and the research table will help you validate any product in under an hour before you spend a single rand.",
+  b:"Use the profit calculator in Chapter 7 for every product before you list it. The rule of 3× your cost price is your starting point. Never list without knowing your exact margin.",
+  c:"Your listing title, photos, and reviews determine 90% of your traffic and conversions. Chapter 6 and the ranking strategy in Chapter 9 will fix this if you apply them.",
+  d:"Chapter 8 on inventory management and Chapter 13 on scaling cover this in detail. The reorder formula will prevent stockouts — the #1 growth killer."
+};
+const q3answers={
+  a:"Totally achievable with 2–3 products. Follow the 90-day plan and you will hit this in months 2–4. This is a realistic, sustainable side income that many SA sellers maintain with just a few hours per week.",
+  b:"This requires 5–10 products, solid reviews, and a consistent system. Months 4–8 territory if you apply this playbook properly. The program is designed to get you here faster.",
+  c:"This is where you need a real business — supplier relationships, JIT fulfilment, promotions, and potentially a VA to help. Month 8–14 for focused sellers. Mentorship accelerates this significantly.",
+  d:"This is a full business operation. Multiple product lines, brand building, staff, and serious capital reinvestment. The program has members doing this — and they'll tell you exactly how they got there."
+};
+
+function selectOpt(btn,q,opt){
+  btn.closest('.quiz-q').querySelectorAll('.quiz-opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const res=document.getElementById(q+'res');
+  const txt=document.getElementById(q+'text');
+  const answers={q1:q1answers,q2:q2answers,q3:q3answers};
+  txt.textContent=answers[q][opt];
+  res.classList.add('show');
+}
+
+// ── SCALE TRACKER ──
+const trackerContent=[
+  {tag:'Stage 1: Launch (R0–R10k/month)',text:'You are building foundations. Focus: complete registration, validate your first product, create an optimised listing, and get your first 20 reviews. Do not skip steps.'},
+  {tag:'Stage 2: Traction (R10k–R50k/month)',text:'You have 1–3 products generating consistent sales. Focus: increase reviews, expand to 5–10 products, introduce JIT model for your bestsellers, and track all metrics in a spreadsheet.'},
+  {tag:'Stage 3: Scale (R50k–R150k/month)',text:'You have a proven system. Focus: private labelling, Takealot advertising, hiring a VA for admin, building supplier relationships, and participating in major promotions (Black Friday etc.).'},
+  {tag:'Stage 4: Empire (R150k+/month)',text:'This is a real business. Focus: brand building, team, new product categories, possibly wholesale to other retailers, and exploring additional marketplaces alongside Takealot.'}
+];
+function setTracker(i){
+  const steps=document.querySelectorAll('#scaleTracker .track-step');
+  steps.forEach((s,idx)=>{
+    s.classList.remove('active','done');
+    if(idx<i)s.classList.add('done');
+    else if(idx===i)s.classList.add('active');
+  });
+  const t=document.getElementById('trackerContent');
+  t.querySelector('.tip-tag').textContent=trackerContent[i].tag;
+  t.querySelector('.tip-text').textContent=trackerContent[i].text;
+}
+</script>
+</body>
+</html>
